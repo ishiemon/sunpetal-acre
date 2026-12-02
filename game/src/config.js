@@ -10,6 +10,7 @@ export const GRID = { cols: 4, rows: 3, count: 12 };
 export const STARTING_COINS = 40;
 export const CAN_CAPACITY = 6;
 export const BONK_REWARD = 10;
+export const SCRIPTED_SEASON_BENCHMARK = { harvests: 53, coinsEarned: 1566 };
 
 export const TOOLS = {
   SEED: 'seed',
@@ -108,7 +109,7 @@ export const LAYOUT = {
 
   narration: { x: 0, y: 652, w: 1280, h: 68 },
 
-  titlePlayBtn: { x: 384, y: 486, w: 280, h: 62 },
+  titlePlayBtn: { x: 780, y: 572, w: 186, h: 72 },
   almanacCloseBtn: { x: 1068, y: 60, w: 148, h: 42 },
   summaryNextBtn: { x: 495, y: 554, w: 290, h: 58 },
   summaryStall: { x0: 210, y0: 320, w: 206, h: 96, gapX: 14, gapY: 14, cols: 4 },

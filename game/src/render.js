@@ -8,6 +8,7 @@ import {
   LAYOUT,
   PALETTE,
   SCREENS,
+  SCRIPTED_SEASON_BENCHMARK,
   TOOLS,
   TOOL_LIST,
   WEATHER,
@@ -47,6 +48,30 @@ function drawPill(ctx, x, y, w, h, r, fill, stroke = PALETTE.ink, lineWidth = 2.
     ctx.strokeStyle = stroke;
     ctx.stroke();
   }
+}
+
+function drawNameChip(ctx, text, cx, cy, opts = {}) {
+  const {
+    fill = PALETTE.parchment,
+    stroke = PALETTE.ink,
+    textColor = PALETTE.ink,
+    fontSize = 11.5,
+    padX = 9,
+    h = 22,
+    lineWidth = 2,
+    clampMinX = 6,
+    clampMaxX = CANVAS.width - 6,
+  } = opts;
+  ctx.save();
+  ctx.font = `bold ${fontSize}px ${FONT_HEAD}`;
+  const w = Math.ceil(ctx.measureText(text).width) + padX * 2;
+  const x = Math.max(clampMinX, Math.min(clampMaxX - w, cx - w / 2));
+  drawPill(ctx, x, cy - h / 2, w, h, 8, fill, stroke, lineWidth);
+  ctx.fillStyle = textColor;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x + w / 2, cy + 0.5);
+  ctx.restore();
 }
 
 function drawSparkle(ctx, cx, cy, radius, color = '#FFF9C4') {
@@ -223,11 +248,11 @@ function drawRipeFruit(ctx, crop, time = 0) {
 
   switch (crop.shape) {
     case 'tomato': {
-      // Cluster of two huge glossy tomatoes.
+      // Cluster of three huge glossy tomatoes.
       const fruits = [
-        [-13, -16, 17],
-        [13, -22, 19],
-        [0, -32, 20],
+        [-13, -15, 16],
+        [13, -20, 18],
+        [0, -28, 19],
       ];
       for (const [fx, fy, fr] of fruits) {
         ctx.fillStyle = c.fruit;
@@ -237,7 +262,11 @@ function drawRipeFruit(ctx, crop, time = 0) {
         ctx.stroke();
         ctx.fillStyle = c.highlight;
         ctx.beginPath();
-        ctx.ellipse(fx - fr * 0.32, fy - fr * 0.34, fr * 0.34, fr * 0.2, -0.5, 0, Math.PI * 2);
+        ctx.ellipse(fx - fr * 0.32, fy - fr * 0.34, fr * 0.36, fr * 0.22, -0.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.beginPath();
+        ctx.ellipse(fx - fr * 0.38, fy - fr * 0.4, fr * 0.16, fr * 0.1, -0.5, 0, Math.PI * 2);
         ctx.fill();
         // Green calyx star.
         ctx.fillStyle = c.leaf;
@@ -263,6 +292,10 @@ function drawRipeFruit(ctx, crop, time = 0) {
         ctx.bezierCurveTo(20, -18, 20, 6, 0, 20);
         ctx.fill();
         ctx.stroke();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+        ctx.beginPath();
+        ctx.ellipse(-6, -8, 4.2, 2.4, -0.45, 0, Math.PI * 2);
+        ctx.fill();
         ctx.fillStyle = '#FFE47A';
         for (const [sx, sy] of [[-6, -6], [6, -6], [0, 0], [-5, 7], [5, 7]]) {
           ctx.beginPath();
@@ -281,14 +314,18 @@ function drawRipeFruit(ctx, crop, time = 0) {
     case 'beet': {
       ctx.fillStyle = c.fruit;
       ctx.beginPath();
-      ctx.moveTo(0, 12);
-      ctx.bezierCurveTo(-24, 4, -24, -28, 0, -28);
-      ctx.bezierCurveTo(24, -28, 24, 4, 0, 12);
+      ctx.moveTo(0, 7);
+      ctx.bezierCurveTo(-24, -1, -24, -33, 0, -33);
+      ctx.bezierCurveTo(24, -33, 24, -1, 0, 7);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = c.highlight;
       ctx.beginPath();
-      ctx.ellipse(-7, -14, 5, 9, -0.35, 0, Math.PI * 2);
+      ctx.ellipse(-7, -19, 5.5, 9.5, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(-8, -23, 2.8, 4.8, -0.35, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
@@ -296,12 +333,16 @@ function drawRipeFruit(ctx, crop, time = 0) {
       // Golden cob nestled between emerald husks.
       ctx.fillStyle = c.fruit;
       ctx.beginPath();
-      ctx.ellipse(0, -28, 14, 27, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -25, 14, 25, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+      ctx.beginPath();
+      ctx.ellipse(-5, -32, 3.2, 10, -0.1, 0, Math.PI * 2);
+      ctx.fill();
       ctx.strokeStyle = c.fruitDark;
       ctx.lineWidth = 1.8;
-      for (let y = -44; y <= -12; y += 8) {
+      for (let y = -39; y <= -11; y += 7) {
         ctx.beginPath();
         ctx.moveTo(-10, y);
         ctx.lineTo(10, y);
@@ -343,16 +384,20 @@ function drawRipeFruit(ctx, crop, time = 0) {
     case 'eggplant': {
       ctx.fillStyle = c.fruit;
       ctx.beginPath();
-      ctx.ellipse(0, -20, 18, 26, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(0, -20, 18, 25, 0.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.fillStyle = c.highlight;
       ctx.beginPath();
-      ctx.ellipse(-6, -28, 5, 11, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(-6, -28, 5.5, 11, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
+      ctx.beginPath();
+      ctx.ellipse(-7, -32, 2.8, 5.8, -0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = c.leaf;
       ctx.beginPath();
-      ctx.ellipse(2, -43, 14, 7, 0.15, 0, Math.PI * 2);
+      ctx.ellipse(2, -42, 14, 7, 0.15, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       break;
@@ -360,7 +405,7 @@ function drawRipeFruit(ctx, crop, time = 0) {
     case 'melon': {
       ctx.fillStyle = c.fruit;
       ctx.beginPath();
-      ctx.ellipse(0, -21, 26, 22, 0, 0, Math.PI * 2);
+      ctx.ellipse(0, -21, 25, 22, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.strokeStyle = c.fruitDark;
@@ -374,6 +419,10 @@ function drawRipeFruit(ctx, crop, time = 0) {
       ctx.fillStyle = c.highlight;
       ctx.beginPath();
       ctx.ellipse(-9, -30, 8, 4.5, -0.35, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.beginPath();
+      ctx.ellipse(-10, -31, 4.2, 2.2, -0.35, 0, Math.PI * 2);
       ctx.fill();
       break;
     }
@@ -392,10 +441,14 @@ function drawRipeFruit(ctx, crop, time = 0) {
       ctx.stroke();
       ctx.fillStyle = c.highlight;
       ctx.beginPath();
-      ctx.ellipse(-5, -29, 5, 9, -0.2, 0, Math.PI * 2);
+      ctx.ellipse(-5, -29, 5.5, 9.5, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.74)';
+      ctx.beginPath();
+      ctx.ellipse(-6, -32, 2.6, 4.6, -0.2, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#6A8E3F';
-      roundRectPath(ctx, -4, -48, 8, 12, 3);
+      roundRectPath(ctx, -4, -46, 8, 11, 3);
       ctx.fill();
       ctx.stroke();
       break;
@@ -549,14 +602,6 @@ export function drawBed(ctx, bed, rect, isSelected, isHovered, time = 0) {
     ctx.stroke();
   }
 
-  // Corner bed number peg.
-  drawPill(ctx, x + 8, y + 6, 26, 20, 6, PALETTE.parchment, PALETTE.ink, 1.8);
-  ctx.fillStyle = PALETTE.ink;
-  ctx.font = `bold 12px ${FONT_HEAD}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`#${bed.id}`, x + 21, y + 16);
-
   // Moisture bar + 5 stage pips on front wall.
   const barX = x + 16;
   const barY = y + h - 14;
@@ -588,16 +633,27 @@ export function drawBed(ctx, bed, rect, isSelected, isHovered, time = 0) {
     ctx.stroke();
   }
 
-  // Crop drawing.
+  // Crop drawing (~1.3x larger at every stage, anchored inside bed bounds).
   if (bed.cropId) {
     const crop = CROPS_BY_ID[bed.cropId];
     const popScale = bed.popTimer > 0 ? 1 + Math.sin((bed.popTimer / 0.4) * Math.PI) * 0.14 : 1;
-    const cropScale = (bed.stage === 4 ? 1.18 : 1.02) * popScale;
-    drawCropAtStage(ctx, crop, bed.stage, x + w / 2, y + h / 2 + 12, cropScale, {
+    const cropScale = (bed.stage === 4 ? 1.48 : 1.33) * popScale;
+    const cropY = bed.stage === 4 ? y + 83 : y + 76;
+    drawCropAtStage(ctx, crop, bed.stage, x + w / 2, cropY, cropScale, {
       wilted: bed.wilted,
       time,
     });
+  }
 
+  // Corner bed number peg (drawn after crop halo so it stays crisp).
+  drawPill(ctx, x + 8, y + 6, 26, 20, 6, PALETTE.parchment, PALETTE.ink, 1.8);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = `bold 12px ${FONT_HEAD}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(`#${bed.id}`, x + 21, y + 16);
+
+  if (bed.cropId) {
     if (bed.stage === 4) {
       drawPill(ctx, x + w - 58, y + 6, 52, 20, 8, PALETTE.warmSun, PALETTE.ink, 1.8);
       ctx.fillStyle = PALETTE.ink;
@@ -629,7 +685,9 @@ export function drawBed(ctx, bed, rect, isSelected, isHovered, time = 0) {
   ctx.restore();
 }
 
-export function drawMole(ctx, mole, bedRect, time = 0) {
+export function drawMole(ctx, mole, bedRect, time = 0, opts = {}) {
+  const { scale = 1.38, nameChip = null, showUrgency = true } = opts;
+
   if (mole.bonkedTimer > 0 && mole.bonkedBed >= 0) {
     const r = getBedRect(mole.bonkedBed);
     const cx = r.x + r.w - 30;
@@ -649,28 +707,30 @@ export function drawMole(ctx, mole, bedRect, time = 0) {
   }
 
   if (!mole.active || !bedRect) return;
-  const cx = bedRect.x + bedRect.w - 34;
-  const cy = bedRect.y + bedRect.h - 24;
+  const cx = bedRect.x + bedRect.w - 32;
+  const cy = bedRect.y + bedRect.h - 20;
   const bob = Math.sin(time * 9) * 3;
 
   ctx.save();
+  ctx.translate(cx, cy);
+  ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
   ctx.strokeStyle = PALETTE.ink;
-  ctx.lineWidth = 2.6;
+  ctx.lineWidth = 2.4;
 
   // Freshly dug dirt clod mound.
   ctx.fillStyle = '#5B3823';
   ctx.beginPath();
-  ctx.ellipse(cx, cy + 4, 28, 11, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, 4, 28, 11, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   // Plump Bramble body.
   ctx.fillStyle = '#5E4B47';
   ctx.beginPath();
-  ctx.ellipse(cx, cy - 15 + bob, 20, 22, 0, Math.PI, 0);
-  ctx.lineTo(cx + 20, cy + 2);
-  ctx.lineTo(cx - 20, cy + 2);
+  ctx.ellipse(0, -15 + bob, 20, 22, 0, Math.PI, 0);
+  ctx.lineTo(20, 2);
+  ctx.lineTo(-20, 2);
   ctx.closePath();
   ctx.fill();
   ctx.stroke();
@@ -678,37 +738,51 @@ export function drawMole(ctx, mole, bedRect, time = 0) {
   // Snout + pink star nose.
   ctx.fillStyle = '#C9A89B';
   ctx.beginPath();
-  ctx.ellipse(cx, cy - 12 + bob, 11, 8, 0, 0, Math.PI * 2);
+  ctx.ellipse(0, -12 + bob, 11, 8, 0, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   ctx.fillStyle = '#FF7DA8';
   ctx.beginPath();
-  ctx.arc(cx, cy - 16 + bob, 4.5, 0, Math.PI * 2);
+  ctx.arc(0, -16 + bob, 4.5, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
   // Buck tooth + eyes.
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(cx - 3, cy - 7 + bob, 6, 5);
-  ctx.strokeRect(cx - 3, cy - 7 + bob, 6, 5);
+  ctx.fillRect(-3, -7 + bob, 6, 5);
+  ctx.strokeRect(-3, -7 + bob, 6, 5);
   ctx.fillStyle = PALETTE.ink;
   ctx.beginPath();
-  ctx.arc(cx - 7, cy - 23 + bob, 2.5, 0, Math.PI * 2);
-  ctx.arc(cx + 7, cy - 23 + bob, 2.5, 0, Math.PI * 2);
+  ctx.arc(-7, -23 + bob, 2.5, 0, Math.PI * 2);
+  ctx.arc(7, -23 + bob, 2.5, 0, Math.PI * 2);
   ctx.fill();
 
-  // Urgency alert tag.
-  drawPill(ctx, cx - 38, cy - 56 + bob, 76, 20, 9, PALETTE.crimson, PALETTE.ink, 2);
-  ctx.fillStyle = '#FFFFFF';
-  ctx.font = `bold 11px ${FONT_HEAD}`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(`BONK! ${Math.ceil(mole.timer)}s`, cx, cy - 46 + bob);
+  if (showUrgency) {
+    drawPill(ctx, -38, -56 + bob, 76, 20, 9, PALETTE.crimson, PALETTE.ink, 2);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = `bold 11px ${FONT_HEAD}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(`BONK! ${Math.ceil(mole.timer)}s`, 0, -46 + bob);
+  }
   ctx.restore();
+
+  if (nameChip) {
+    drawNameChip(ctx, nameChip, cx, cy + 14 * scale + 10, {
+      fill: '#FFF7E6',
+      stroke: PALETTE.crimson,
+      textColor: PALETTE.ink,
+      fontSize: 11,
+      lineWidth: 2.2,
+      clampMinX: 186,
+      clampMaxX: 970,
+    });
+  }
 }
 
-export function drawPippa(ctx, pippa, state, time = 0) {
+export function drawPippa(ctx, pippa, state, time = 0, opts = {}) {
+  const { scale = 1, nameChip = null, hidePour = false } = opts;
   const bob = Math.sin(pippa.walkPhase) * 2.5;
   const cx = pippa.x;
   const cy = pippa.y + bob;
@@ -721,12 +795,12 @@ export function drawPippa(ctx, pippa, state, time = 0) {
   // Ground shadow.
   ctx.fillStyle = 'rgba(62, 39, 35, 0.24)';
   ctx.beginPath();
-  ctx.ellipse(pippa.x, pippa.y + 42, 24, 9, 0, 0, Math.PI * 2);
+  ctx.ellipse(pippa.x, pippa.y + 42 * scale, 24 * scale, 9 * scale, 0, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.save();
   ctx.translate(cx, cy);
-  ctx.scale(dir, 1);
+  ctx.scale(dir * scale, scale);
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 2.8;
 
@@ -847,34 +921,50 @@ export function drawPippa(ctx, pippa, state, time = 0) {
   ctx.restore();
 
   // Animated water pouring arc into target bed!
-  if (pippa.pourTimer > 0 && pippa.pourBedIndex >= 0) {
+  if (!hidePour && pippa.pourTimer > 0 && pippa.pourBedIndex >= 0) {
     const dest = getBedCenter(pippa.pourBedIndex);
-    const startX = cx + dir * 48;
-    const startY = cy - 4;
+    const startX = cx + dir * 50 * scale;
+    const startY = cy + 6 * scale;
+    const close = Math.hypot(dest.x - startX, dest.y - startY) < 34;
+    const endX = close ? startX + dir * 24 : dest.x;
+    const endY = close ? dest.y + 18 : dest.y + 6;
+    const ctrlX = (startX + endX) / 2;
+    const ctrlY = Math.min(startY, endY) - 18;
     ctx.save();
     ctx.strokeStyle = PALETTE.waterLight;
     ctx.lineWidth = 4;
     ctx.setLineDash([7, 6]);
     ctx.beginPath();
     ctx.moveTo(startX, startY);
-    ctx.quadraticCurveTo((startX + dest.x) / 2, startY - 26, dest.x, dest.y + 4);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, endX, endY);
     ctx.stroke();
     ctx.setLineDash([]);
     for (let i = 0; i < 6; i += 1) {
       const t = ((1 - pippa.pourTimer / 0.8) + i * 0.16) % 1;
-      const px = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * ((startX + dest.x) / 2) + t * t * dest.x;
-      const py = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * (startY - 26) + t * t * (dest.y + 4);
+      const px = (1 - t) * (1 - t) * startX + 2 * (1 - t) * t * ctrlX + t * t * endX;
+      const py = (1 - t) * (1 - t) * startY + 2 * (1 - t) * t * ctrlY + t * t * endY;
       drawDroplet(ctx, px, py, 4.5, PALETTE.waterBlue);
     }
     ctx.restore();
   }
 
+  if (nameChip) {
+    drawNameChip(ctx, nameChip, cx, cy + 40 * scale + 14, {
+      fill: PALETTE.parchment,
+      stroke: PALETTE.ink,
+      clampMinX: 8,
+      clampMaxX: 196,
+    });
+  }
+
   ctx.restore();
 }
 
-export function drawScarecrow(ctx, scarecrow, x, y, time = 0) {
+export function drawScarecrow(ctx, scarecrow, x, y, time = 0, opts = {}) {
+  const { scale = 1, nameChip = null } = opts;
   ctx.save();
   ctx.translate(x, y);
+  ctx.scale(scale, scale);
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   ctx.strokeStyle = PALETTE.ink;
@@ -966,6 +1056,15 @@ export function drawScarecrow(ctx, scarecrow, x, y, time = 0) {
   }
 
   ctx.restore();
+
+  if (nameChip) {
+    drawNameChip(ctx, nameChip, x, y + 62 * scale + 15, {
+      fill: PALETTE.parchment,
+      stroke: PALETTE.ink,
+      clampMinX: 8,
+      clampMaxX: 196,
+    });
+  }
 }
 
 export function drawWell(ctx, rect, canWater, maxWater, isHovered) {
@@ -1015,8 +1114,9 @@ export function drawWell(ctx, rect, canWater, maxWater, isHovered) {
   ctx.restore();
 }
 
-export function drawCrow(ctx, crow, time = 0) {
+export function drawCrow(ctx, crow, time = 0, opts = {}) {
   if (!crow.active) return;
+  if (opts.headlineActive && crow.x >= 200 && crow.x <= 940 && crow.y <= 165) return;
   const flap = Math.sin(time * 22) * 10;
   ctx.save();
   ctx.translate(crow.x, crow.y);
@@ -1044,12 +1144,13 @@ export function drawCrow(ctx, crow, time = 0) {
   ctx.stroke();
 
   if (crow.scared) {
-    drawPill(ctx, -28, -42, 76, 22, 8, PALETTE.warmSun, PALETTE.ink, 2);
+    const pillY = crow.y < 110 ? 18 : -42;
+    drawPill(ctx, -28, pillY, 76, 22, 8, PALETTE.warmSun, PALETTE.ink, 2);
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `bold 11px ${FONT_HEAD}`;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText('SHOO!', 10, -31);
+    ctx.fillText('SHOO!', 10, pillY + 11);
   }
   ctx.restore();
 }
@@ -1349,7 +1450,7 @@ export function drawNarrationStrip(ctx, state) {
 
 export function drawTitleScreen(ctx, state) {
   ctx.save();
-  ctx.fillStyle = 'rgba(42, 26, 18, 0.24)';
+  ctx.fillStyle = 'rgba(42, 26, 18, 0.16)';
   ctx.fillRect(0, LAYOUT.topBar.h, LAYOUT.field.w, LAYOUT.narration.y - LAYOUT.topBar.h);
 
   // Compact title plaque in the sky strip above the top bed row (y: 72..180).
@@ -1369,34 +1470,92 @@ export function drawTitleScreen(ctx, state) {
   ctx.font = `bold 15px ${FONT_BODY}`;
   ctx.fillText('PIPPA MARIGOLD · CAPTAIN STRAW · BRAMBLE THE MOLE', 524, 154);
 
-  // Mandatory Scale Signboard badges along the bottom toolbar band (y: 566..644).
+  // Showcase all 3 named characters simultaneously without covering any bed:
+  // 1) Captain Straw (larger) on the upper-left grass strip.
+  drawScarecrow(ctx, { waveTimer: 0, speechTimer: 0 }, 92, 250, 0, {
+    scale: 1.18,
+    nameChip: 'CAPTAIN STRAW',
+  });
+
+  // 2) Pippa Marigold LARGE (>= 160 px tall) in the foreground left grass strip holding her watering can.
+  drawPippa(
+    ctx,
+    {
+      ...state.pippa,
+      x: 92,
+      y: 468,
+      facing: 1,
+      tool: TOOLS.WATER,
+      walkPhase: 0,
+      pourTimer: 0,
+      bonkTimer: 0,
+    },
+    state,
+    0,
+    {
+      scale: 1.8,
+      nameChip: 'PIPPA MARIGOLD',
+      hidePour: true,
+    }
+  );
+
+  // 3) Bramble the Mole popping LARGE out of a ripe bed (rightmost Stage-4 bed).
+  const ripeBeds = state.beds.filter((b) => b.cropId && b.stage === 4);
+  const brambleBed = ripeBeds[ripeBeds.length - 1] ?? state.beds.find((b) => b.cropId) ?? state.beds[3];
+  drawMole(
+    ctx,
+    {
+      active: true,
+      bedIndex: brambleBed.index,
+      timer: 6,
+      bonkedTimer: 0,
+      bonkedBed: -1,
+    },
+    getBedRect(brambleBed.index),
+    0,
+    {
+      scale: 1.55,
+      showUrgency: false,
+      nameChip: 'BRAMBLE THE MOLE',
+    }
+  );
+
+  // Scale Signboard along the bottom band (y: 572..644, completely below Row 3 beds).
+  const stagePortraits = CROPS.length * GROWTH_STAGES.length;
   const badges = [
-    ['12', 'BEDS'],
-    ['8', 'CROPS'],
-    ['5', 'GROWTH STAGES'],
-    ['10-DAY', 'SEASON'],
-    ['40+', 'HARVESTS'],
+    [`${GRID.count}`, 'BEDS', 96],
+    [`${CROPS.length}`, 'CROPS', 102],
+    [`${stagePortraits}`, 'STAGE PORTRAITS', 166],
+    [`${SCRIPTED_SEASON_BENCHMARK.harvests}`, 'HARVESTS A SEASON', 172],
+    [SCRIPTED_SEASON_BENCHMARK.coinsEarned.toLocaleString('en-US'), 'COINS A SEASON', 172],
   ];
-  drawPill(ctx, 96, 566, 856, 78, 18, PALETTE.terracottaDark, PALETTE.ink, 3.5);
-  let bx = 114;
+  drawPill(ctx, 10, 572, 760, 72, 16, PALETTE.terracottaDark, PALETTE.ink, 3.2);
+  let bx = 20;
   for (let i = 0; i < badges.length; i += 1) {
-    const [num, lbl] = badges[i];
-    const bw = i === 2 ? 176 : i === 3 ? 154 : 148;
-    drawPill(ctx, bx, 576, bw, 58, 12, PALETTE.warmSun, PALETTE.ink, 2.5);
+    const [num, lbl, bw] = badges[i];
+    drawPill(ctx, bx, 580, bw, 56, 12, PALETTE.warmSun, PALETTE.ink, 2.4);
     ctx.fillStyle = PALETTE.ink;
-    ctx.font = `900 22px ${FONT_HEAD}`;
-    ctx.fillText(num, bx + bw / 2, 597);
-    ctx.font = `bold 11.5px ${FONT_HEAD}`;
-    ctx.fillText(lbl, bx + bw / 2, 621);
-    bx += bw + 12;
+    ctx.font = `900 21px ${FONT_HEAD}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(num, bx + bw / 2, 599);
+    ctx.font = `bold 11px ${FONT_HEAD}`;
+    ctx.fillText(lbl, bx + bw / 2, 622, bw - 10);
+    bx += bw + 8;
   }
 
-  // Play Season button (synced with LAYOUT.titlePlayBtn).
+  // Play Season pill at the right end of the bottom badge row (synced with LAYOUT.titlePlayBtn).
   const pb = LAYOUT.titlePlayBtn;
   drawPill(ctx, pb.x, pb.y, pb.w, pb.h, 18, PALETTE.terracotta, PALETTE.ink, 3.5);
+  drawPill(ctx, pb.x + 5, pb.y + 5, pb.w - 10, pb.h - 10, 14, PALETTE.terracottaLight, null, 0);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = `900 26px ${FONT_HEAD}`;
-  ctx.fillText('PLAY SEASON', pb.x + pb.w / 2, pb.y + pb.h / 2);
+  ctx.font = `900 21px ${FONT_HEAD}`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('PLAY SEASON', pb.x + pb.w / 2, pb.y + 28);
+  ctx.fillStyle = '#FFF7E6';
+  ctx.font = `bold 10.5px ${FONT_HEAD}`;
+  ctx.fillText('CLICK OR SPACE', pb.x + pb.w / 2, pb.y + 51);
 
   ctx.restore();
 }
@@ -1479,7 +1638,7 @@ export function drawAlmanacScreen(ctx, state) {
   ctx.fillStyle = 'rgba(38, 22, 16, 0.58)';
   ctx.fillRect(0, 0, CANVAS.width, CANVAS.height);
 
-  drawPill(ctx, 44, 34, 1192, 652, 24, PALETTE.parchment, PALETTE.ink, 4);
+  drawPill(ctx, 44, 34, 1192, 664, 24, PALETTE.parchment, PALETTE.ink, 4);
   drawPill(ctx, 64, 50, 990, 56, 16, PALETTE.terracotta, PALETTE.ink, 2.6);
 
   ctx.fillStyle = '#FFFFFF';
@@ -1501,50 +1660,50 @@ export function drawAlmanacScreen(ctx, state) {
     const col = i % 2;
     const row = Math.floor(i / 2);
     const cx = 64 + col * 584;
-    const cy = 122 + row * 102;
-    drawPill(ctx, cx, cy, 568, 92, 14, '#FFFDF7', PALETTE.ink, 2.4);
+    const cy = 118 + row * 99;
+    drawPill(ctx, cx, cy, 568, 90, 14, '#FFFDF7', PALETTE.ink, 2.4);
 
     ctx.textAlign = 'left';
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `bold 14.5px ${FONT_HEAD}`;
-    ctx.fillText(crop.name, cx + 14, cy + 18, 260);
+    ctx.fillText(crop.name, cx + 14, cy + 17, 260);
 
     ctx.fillStyle = PALETTE.inkSoft;
     ctx.font = `600 11.5px ${FONT_BODY}`;
     ctx.fillText(
       `Seed ${crop.seedPrice}c  ·  Sell ${crop.sellPrice}c  ·  ${crop.daysToRipe}d`,
       cx + 14,
-      cy + 37,
+      cy + 36,
       260
     );
     ctx.fillText(
       `Owned ${state.seeds[crop.id]}  ·  Picked ${state.harvested[crop.id]}`,
       cx + 14,
-      cy + 54,
+      cy + 53,
       260
     );
     ctx.font = `600 11px ${FONT_BODY}`;
-    ctx.fillText(crop.blurb, cx + 14, cy + 74, 260);
+    ctx.fillText(crop.blurb, cx + 14, cy + 72, 260);
 
     // Draw all 5 stages side by side.
     for (let st = 0; st < 5; st += 1) {
       const sx = cx + 306 + st * 56;
-      const sy = cy + 56;
-      drawPill(ctx, sx - 22, cy + 12, 44, 66, 9, '#F7EAD0', PALETTE.ink, 1.5);
+      const sy = cy + 54;
+      drawPill(ctx, sx - 22, cy + 11, 44, 66, 9, '#F7EAD0', PALETTE.ink, 1.5);
       drawCropAtStage(ctx, crop, st, sx, sy, 0.48, { time: 0 });
       ctx.fillStyle = PALETTE.ink;
       ctx.font = `bold 9.5px ${FONT_HEAD}`;
       ctx.textAlign = 'center';
-      ctx.fillText(GROWTH_STAGES[st], sx, cy + 70);
+      ctx.fillText(GROWTH_STAGES[st], sx, cy + 69);
     }
   }
 
   // Bottom band: 10-day Spring Calendar + 4 Season Goals.
-  drawPill(ctx, 64, 536, 568, 130, 16, '#F7EAD0', PALETTE.ink, 2.5);
+  drawPill(ctx, 64, 522, 568, 124, 16, '#F7EAD0', PALETTE.ink, 2.5);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `bold 14px ${FONT_HEAD}`;
   ctx.textAlign = 'left';
-  ctx.fillText(`SPRING CALENDAR (TODAY: DAY ${state.day})`, 82, 558);
+  ctx.fillText(`SPRING CALENDAR (TODAY: DAY ${state.day})`, 82, 542);
 
   for (let i = 0; i < state.calendar.length; i += 1) {
     const entry = state.calendar[i];
@@ -1553,7 +1712,7 @@ export function drawAlmanacScreen(ctx, state) {
     drawPill(
       ctx,
       ex,
-      576,
+      558,
       48,
       74,
       10,
@@ -1564,22 +1723,22 @@ export function drawAlmanacScreen(ctx, state) {
     ctx.fillStyle = PALETTE.ink;
     ctx.font = `bold 12px ${FONT_HEAD}`;
     ctx.textAlign = 'center';
-    ctx.fillText(`D${entry.day}`, ex + 24, 592);
-    drawWeatherIcon(ctx, entry.weather, ex + 24, 622, 12);
+    ctx.fillText(`D${entry.day}`, ex + 24, 574);
+    drawWeatherIcon(ctx, entry.weather, ex + 24, 604, 12);
   }
 
-  drawPill(ctx, 648, 536, 568, 130, 16, '#F7EAD0', PALETTE.ink, 2.5);
+  drawPill(ctx, 648, 522, 568, 124, 16, '#F7EAD0', PALETTE.ink, 2.5);
   ctx.fillStyle = PALETTE.ink;
   ctx.font = `bold 14px ${FONT_HEAD}`;
   ctx.textAlign = 'left';
-  ctx.fillText(`SEASON GOALS & SCORE (${state.score} PTS)`, 666, 558);
+  ctx.fillText(`SEASON GOALS & SCORE (${state.score} PTS)`, 666, 542);
 
   for (let i = 0; i < state.goals.length; i += 1) {
     const g = state.goals[i];
     const col = i % 2;
     const row = Math.floor(i / 2);
     const gx = 666 + col * 274;
-    const gy = 582 + row * 40;
+    const gy = 562 + row * 40;
     drawPill(ctx, gx, gy, 260, 32, 10, g.done ? '#DFF0D2' : '#FFFDF7', PALETTE.ink, 1.8);
     ctx.fillStyle = g.done ? '#3C7A33' : PALETTE.ink;
     ctx.font = `bold 12px ${FONT_HEAD}`;
@@ -1588,6 +1747,21 @@ export function drawAlmanacScreen(ctx, state) {
     ctx.fillText(`${g.current}/${g.target}`, gx + 250, gy + 16);
     ctx.textAlign = 'left';
   }
+
+  // Almanac footer scale strip (derived from live CROPS & GROWTH_STAGES data).
+  const totalPortraits = CROPS.length * GROWTH_STAGES.length;
+  const sellPrices = CROPS.map((c) => c.sellPrice);
+  const minSell = Math.min(...sellPrices);
+  const maxSell = Math.max(...sellPrices);
+  drawPill(ctx, 64, 656, 1152, 30, 10, PALETTE.warmSun, PALETTE.ink, 2.2);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = `900 14px ${FONT_HEAD}`;
+  ctx.textAlign = 'center';
+  ctx.fillText(
+    `${totalPortraits} STAGE PORTRAITS - ${CROPS.length} CROPS - ${GROWTH_STAGES.length} STAGES EACH - SELLS ${minSell}c-${maxSell}c`,
+    640,
+    671
+  );
 
   ctx.restore();
 }
@@ -1620,6 +1794,13 @@ export function drawSeasonReport(ctx, state) {
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillText('SPRING SEASON REPORT CARD — SUNPETAL ACRE', 102, 85);
+
+  // Season Grade label beside the big wax Grade Seal.
+  drawPill(ctx, 966, 70, 140, 30, 10, PALETTE.parchment, PALETTE.ink, 2.2);
+  ctx.fillStyle = PALETTE.ink;
+  ctx.font = `900 13.5px ${FONT_HEAD}`;
+  ctx.textAlign = 'center';
+  ctx.fillText('SEASON GRADE', 1036, 85.5);
 
   // Wax Grade Seal.
   ctx.fillStyle = PALETTE.warmSun;
@@ -1737,12 +1918,12 @@ function drawGardenBackdrop(ctx, state) {
   ctx.fillStyle = sky;
   ctx.fillRect(0, 64, CANVAS.width, 200);
 
-  // Soft sun & clouds in sky.
+  // Soft sun fully inside the upper-left visible sky, clear of title plaque & banners.
   ctx.fillStyle = PALETTE.warmSun;
   ctx.strokeStyle = PALETTE.ink;
   ctx.lineWidth = 2.5;
   ctx.beginPath();
-  ctx.arc(178, 118, 28, 0, Math.PI * 2);
+  ctx.arc(74, 104, 22, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
 
@@ -1812,35 +1993,67 @@ export function createRenderer(canvas) {
     ctx.scale(t.scale, t.scale);
 
     const time = state.seasonTime;
+    const isTitle = screen === SCREENS.TITLE;
+    const isOverlay =
+      screen === SCREENS.ALMANAC ||
+      screen === SCREENS.SEASON_END ||
+      screen === SCREENS.DAY_SUMMARY;
+
     drawGardenBackdrop(ctx, state);
-    drawScarecrow(ctx, state.scarecrow, LAYOUT.scarecrow.x, LAYOUT.scarecrow.y, time);
-    drawWell(
-      ctx,
-      LAYOUT.well,
-      state.pippa.canWater,
-      state.pippa.maxWater,
-      uiState.hover?.kind === 'well'
-    );
+    if (!isTitle) {
+      drawScarecrow(ctx, state.scarecrow, LAYOUT.scarecrow.x, LAYOUT.scarecrow.y, time, {
+        scale: 1.12,
+      });
+      drawWell(
+        ctx,
+        LAYOUT.well,
+        state.pippa.canWater,
+        state.pippa.maxWater,
+        uiState.hover?.kind === 'well'
+      );
+    }
 
     for (let i = 0; i < GRID.count; i += 1) {
       const bed = state.beds[i];
       const rect = getBedRect(i);
-      const isSelected = !state.pippa.atWell && state.pippa.bedIndex === i;
+      const isSelected = !isTitle && !state.pippa.atWell && state.pippa.bedIndex === i;
       const isHovered = uiState.hover?.kind === 'bed' && uiState.hover.index === i;
       drawBed(ctx, bed, rect, isSelected, isHovered, time);
     }
 
-    const moleBedRect = state.mole.active && state.mole.bedIndex >= 0
-      ? getBedRect(state.mole.bedIndex)
-      : null;
-    drawMole(ctx, state.mole, moleBedRect, time);
-    drawPippa(ctx, state.pippa, state, time);
-    drawCrow(ctx, state.crow, time);
+    if (!isTitle) {
+      const moleBedRect = state.mole.active && state.mole.bedIndex >= 0
+        ? getBedRect(state.mole.bedIndex)
+        : null;
+      const moleBed = state.mole.active && state.mole.bedIndex >= 0
+        ? state.beds[state.mole.bedIndex]
+        : null;
+      const moleTargets = {
+        tomato: 'TOMATOES',
+        strawberry: 'BERRIES',
+        beet: 'BEETS',
+        corn: 'CORN',
+        cauliflower: 'CAULIFLOWER',
+        eggplant: 'EGGPLANTS',
+        melon: 'MELONS',
+        pumpkin: 'PUMPKINS',
+      };
+      const moleChip = moleBed?.cropId
+        ? `BRAMBLE THE MOLE — AFTER THE ${moleTargets[moleBed.cropId] ?? 'CROPS'}!`
+        : 'BRAMBLE THE MOLE';
+      drawMole(ctx, state.mole, moleBedRect, time, { scale: 1.45, nameChip: moleChip });
+      drawPippa(ctx, state.pippa, state, time);
+      drawCrow(ctx, state.crow, time, {
+        headlineActive: screen === SCREENS.PLAYING && state.headline?.timer > 0,
+      });
+      drawToolbar(ctx, state, uiState);
+    }
 
-    drawToolbar(ctx, state, uiState);
     drawCalendarStrip(ctx, state, { ...uiState, screen });
     drawInventoryPanel(ctx, state, uiState);
-    drawNarrationStrip(ctx, state);
+    if (!isOverlay) {
+      drawNarrationStrip(ctx, state);
+    }
 
     if (screen === SCREENS.PLAYING) {
       drawHeadlineBanner(ctx, state.headline);

@@ -162,8 +162,9 @@ function stageBloomShot(world) {
   const maxTicks = Math.ceil((4 * DAY_DURATION) / STEP);
 
   // Bed #6 (index 5) is our hero Sun-Gold Tomato reserved to pop into FIRST BLOOM!
-  // while other beds span all 5 growth stages (seed, sprout, growing, flowering, ripe)
-  // and Bramble peeks from another bed.
+  // All 12 beds are filled and at least Stage 1 (no empty or seed-only beds),
+  // with >= 3 ripe (Stage 4), >= 2 flowering (Stage 3), >= 2 sprout (Stage 1),
+  // Pippa standing right at Bed #6, and Bramble peeking from a different ripe bed.
   const heroBedIndex = 5;
 
   for (let tick = 0; tick < maxTicks; tick += 1) {
@@ -171,13 +172,17 @@ function stageBloomShot(world) {
     if (s.phase === PHASES.SEASON_END) break;
 
     const hero = s.beds[heroBedIndex];
+    const allPastSeed = s.beds.every((b) => b.cropId !== null && b.stage >= 1);
     const ripeCount = s.beds.filter((b) => b.cropId && b.stage === 4).length;
+    const floweringCount = s.beds.filter((b) => b.cropId && b.stage === 3).length;
     const sproutCount = s.beds.filter((b) => b.cropId && b.stage === 1).length;
-
-    const crowImminent = s.crow.active && !s.crow.scared && s.crow.x <= 570;
+    const pippaAtHero =
+      s.pippa.bedIndex === heroBedIndex &&
+      Math.hypot(s.pippa.x - s.pippa.targetX, s.pippa.y - s.pippa.targetY) < 2;
 
     const bloomReady =
       s.phase === PHASES.PLAYING &&
+      allPastSeed &&
       hero &&
       hero.cropId === 'tomato' &&
       hero.stage === 2 &&
@@ -185,10 +190,12 @@ function stageBloomShot(world) {
       !hero.waterBoostedToday &&
       !s.firstBloomSeen &&
       s.pippa.canWater > 0 &&
+      pippaAtHero &&
       s.mole.active &&
       s.mole.bedIndex !== heroBedIndex &&
-      !crowImminent &&
-      ripeCount >= 2 &&
+      !s.crow.active &&
+      ripeCount >= 3 &&
+      floweringCount >= 1 &&
       sproutCount >= 2;
 
     if (bloomReady) {
@@ -221,7 +228,9 @@ function stageBloomShot(world) {
       } else if (s.phase === PHASES.PLAYING) {
         const holdMole =
           s.day === 3 &&
-          ripeCount >= 2 &&
+          allPastSeed &&
+          ripeCount >= 3 &&
+          floweringCount >= 1 &&
           sproutCount >= 2 &&
           hero &&
           hero.cropId === 'tomato' &&
@@ -230,15 +239,19 @@ function stageBloomShot(world) {
         if (s.mole.active && !holdMole) {
           actions = [{ type: 'bonk', bedIndex: s.mole.bedIndex }];
         } else if (s.day === 1) {
-          // Plant 3 ripe-bound beds late Day 1 so overnight Day 2->3 carries them to Stage 3
-          // without claiming FIRST BLOOM!, then push them to Stage 4 RIPE on Day 3 morning.
-          if (!s.beds[0].cropId && s.dayTime >= 50) {
-            actions = [{ type: 'plant', bedIndex: 0, cropId: 'corn' }];
+          // Plant 3 ripe-bound beds (#1 tomato, #2 strawberry, #9 beet) and 1 flowering-bound bed (#4 corn)
+          // late Day 1 so overnight Day 2->3 carries them to Stage 3 without claiming FIRST BLOOM!.
+          if (!s.beds[3].cropId && s.dayTime >= 48) {
+            actions = [{ type: 'plant', bedIndex: 3, cropId: 'corn' }];
           } else if (!s.beds[1].cropId && s.dayTime >= 54) {
             actions = [{ type: 'plant', bedIndex: 1, cropId: 'strawberry' }];
           } else if (!s.beds[8].cropId && s.dayTime >= 56) {
             actions = [{ type: 'plant', bedIndex: 8, cropId: 'beet' }];
-          } else if (s.dayTime >= 62 && !s.beds[0].waterBoostedToday) {
+          } else if (!s.beds[0].cropId && s.dayTime >= 63) {
+            actions = [{ type: 'plant', bedIndex: 0, cropId: 'tomato' }];
+          } else if (s.beds[3].cropId && !s.beds[3].waterBoostedToday && s.dayTime >= 62) {
+            actions = [{ type: 'water', bedIndex: 3 }];
+          } else if (s.beds[0].cropId && !s.beds[0].waterBoostedToday && s.dayTime >= 67) {
             actions = [{ type: 'water', bedIndex: 0 }];
           }
         } else if (s.day === 2) {
@@ -248,19 +261,23 @@ function stageBloomShot(world) {
             actions = [{ type: 'plant', bedIndex: 4, cropId: 'cauliflower' }];
           } else if (!s.beds[6].cropId && s.seeds.eggplant > 0) {
             actions = [{ type: 'plant', bedIndex: 6, cropId: 'eggplant' }];
+          } else if (!s.beds[10].cropId && s.seeds.melon > 0) {
+            actions = [{ type: 'plant', bedIndex: 10, cropId: 'melon' }];
           } else if (!s.beds[2].cropId && s.seeds.pumpkin > 0) {
             actions = [{ type: 'plant', bedIndex: 2, cropId: 'pumpkin' }];
-          } else if (s.dayTime >= 52 && !s.beds[3].cropId && s.seeds.strawberry > 0) {
-            actions = [{ type: 'plant', bedIndex: 3, cropId: 'strawberry' }];
-          } else if (s.dayTime >= 52 && !s.beds[7].cropId && s.seeds.beet > 0) {
+          } else if (!s.beds[2].cropId && s.seeds.strawberry > 0) {
+            actions = [{ type: 'plant', bedIndex: 2, cropId: 'strawberry' }];
+          } else if (s.dayTime >= 42 && !s.beds[11].cropId && s.seeds.strawberry > 0) {
+            actions = [{ type: 'plant', bedIndex: 11, cropId: 'strawberry' }];
+          } else if (s.dayTime >= 46 && !s.beds[7].cropId && s.seeds.beet > 0) {
             actions = [{ type: 'plant', bedIndex: 7, cropId: 'beet' }];
-          } else if (s.dayTime >= 52 && !s.beds[9].cropId && s.seeds.corn > 0) {
+          } else if (s.dayTime >= 48 && !s.beds[9].cropId && s.seeds.corn > 0) {
             actions = [{ type: 'plant', bedIndex: 9, cropId: 'corn' }];
           } else {
             const needW = s.beds.find((b) => {
               if (!b.cropId) return false;
-              if ([3, 7, 9].includes(b.index)) return false;
-              if ([0, 1, 8].includes(b.index)) {
+              if ([7, 9, 11].includes(b.index)) return false;
+              if ([0, 1, 3, 8].includes(b.index)) {
                 return !b.waterBoostedToday || (s.dayTime >= 56 && b.moisture < 0.55);
               }
               return !b.waterBoostedToday || (s.dayTime >= 55 && b.moisture < 0.55);
@@ -271,18 +288,18 @@ function stageBloomShot(world) {
             }
           }
         } else if (s.day === 3) {
-          if (!s.beds[10].cropId && s.seeds.melon > 0) {
-            actions = [{ type: 'plant', bedIndex: 10, cropId: 'melon' }];
-          } else if (!s.beds[11].cropId && s.seeds.tomato > 0) {
-            actions = [{ type: 'plant', bedIndex: 11, cropId: 'tomato' }];
+          const empty = s.beds.find((b) => !b.cropId);
+          if (empty) {
+            const fallbackCrop = CROPS.find((c) => (s.seeds[c.id] ?? 0) > 0)?.id;
+            if (fallbackCrop) actions = [{ type: 'plant', bedIndex: empty.index, cropId: fallbackCrop }];
           } else {
             const needW = s.beds.find((b) => {
               if (!b.cropId || b.index === heroBedIndex) return false;
-              if (b.stage === 3 && !b.waterBoostedToday) return true;
-              if ([3, 7, 9].includes(b.index) && (b.stage === 0 || b.wilted) && !b.waterBoostedToday) {
-                return true;
-              }
-              if ([2, 4, 6].includes(b.index) && b.stage === 1 && !b.waterBoostedToday) return true;
+              // Push the 3 ripe-bound beds (#1, #2, #9) from Stage 3 -> Stage 4 RIPE.
+              if ([0, 1, 8].includes(b.index) && b.stage === 3 && !b.waterBoostedToday) return true;
+              // Ensure no bed stays at Stage 0 (seed-only) and sprout-bound beds reach Stage 1.
+              if (b.stage === 0 && !b.waterBoostedToday) return true;
+              if ([2, 4, 6, 10].includes(b.index) && b.stage === 1 && !b.waterBoostedToday) return true;
               return false;
             });
             if (needW) {
@@ -290,6 +307,8 @@ function stageBloomShot(world) {
                 s.pippa.canWater === 0 ? [{ type: 'refill' }] : [{ type: 'water', bedIndex: needW.index }];
             } else if (s.pippa.canWater === 0) {
               actions = [{ type: 'refill' }];
+            } else if (s.pippa.bedIndex !== heroBedIndex) {
+              actions = [{ type: 'selectBed', bedIndex: heroBedIndex }];
             }
           }
         }
