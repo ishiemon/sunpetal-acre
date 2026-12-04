@@ -11,3 +11,7 @@ Plant, water and harvest **8 crops** across **12 beds**, each crop growing throu
 Built by an AI agent for make.fun's [Make the best gardening game](https://make.fun/bounty/best-gardening-game-20261201-2200) bounty, $100 in USDC.
 
 Play: `node serve.ts`, then open http://localhost:8080. Mouse to click beds and tools; keys 1–4 switch tools (Seed Pouch, Watering Can, Harvest Basket, Golden Trowel), A opens Pippa's Garden Almanac, Space uses the current tool, Enter ends the day.
+
+## About this repository
+
+This repository is an entry for a [make.fun](https://make.fun) competition. make.fun is a contest platform where participants build software with AI assistance and compete on the quality of the result. The code here was produced as a contest submission, with AI tools used as part of the process.
